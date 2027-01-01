@@ -6,3 +6,6 @@ smcprobe
 # Xcode local user state
 **/xcuserdata/
 *.xcuserstate
+
+# Cloudflare local state
+.wrangler/
