@@ -1,5 +1,5 @@
 # Current state
-ThermoBar 1.4 is a working standalone local menu-bar application, built for arm64 macOS 13+ and verified on the owner's M3 Max (macOS 27.2.1).
+ThermoBar 1.5 is a working standalone local menu-bar application, built for arm64 macOS 13+ and verified on the owner's M3 Max (macOS 27.2.1).
 - Installed at ~/Applications/ThermoBar.app, successfully launched.
 - Read-only AppleSMC float keys Tp05, Tp0D and Tp0L return real Celsius samples. Maximum of those three is displayed; exact sensor positions are undocumented.
 - Latest installed-binary smoke snapshot: Tp05 63.00°C, Tp0D 64.75°C, Tp0L 62.48°C, highest 64.75°C; ProcessInfo thermal state Nominal.
@@ -18,3 +18,5 @@ ThermoBar 1.4 is a working standalone local menu-bar application, built for arm6
 - 1.3: a compact 300×252 native popover with Overview, Sensors, and Activity. Overview opens by default; sensor keys and per-process readings are separated. CPU sampling runs only when entering or resampling Activity, and the thermometer animation runs only in Overview. 32 logic checks and 32 offscreen layout/state checks passed. Interactive live menu visibility remains unverified.
 
 - 1.4: Overview Preview states… menu demonstrates all four thermal-state animations at explicitly illustrative readings, including distinct orange Serious and red Critical. Preview state only affects the Overview drawing and resets on return to live, tab change or close. Live sampling and the status item are unaffected; no hardware or OS-state overrides. 60 offscreen AppKit + 32 core checks passed. Interactive live popover appearance remains unverified.
+
+- 1.5: removed the preview dropdown and override methods from the installed/release app. Separate compile-time demo harness renders six labeled 664×624 PNGs, plus a contact sheet; no desktop capture or genuine process data used. 55 release popover, 68 demo popover, and 32 core checks passed. Live UI interaction remains unverified.

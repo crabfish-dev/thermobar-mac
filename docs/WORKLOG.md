@@ -13,3 +13,6 @@ Replaced the crowded menu with a compact three-tab native popover. Enlarged the 
 
 ## 2027-01-01 — 1.4
 Added isolated, labeled thermal-state animation previews from the Overview header. Four sample readings are illustrative, not thresholds; no warming, stress workload, or system override. Live sensor/OS values continue refreshing during previews, and resume on exit, tab change or close. Serious and Critical use distinct orange and red state colors. 92 checks passed.
+
+## 2027-01-01 — 1.5
+Removed the interactive simulated state control from release builds; test-only compile flag enables a separate offscreen native screenshot harness. Generated release assets for Nominal, Fair, Serious, Critical, Sensors and Activity with illustrative data and reviewed each image. Release and demo tests remain independently exercised (155 total checks).

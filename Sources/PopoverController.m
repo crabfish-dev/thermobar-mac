@@ -16,9 +16,10 @@ static NSView *Separator(NSRect frame) {
 @property(nonatomic,strong) NSSegmentedControl *tabs;
 @property(nonatomic,strong) NSArray<NSView *> *panels;
 @property(nonatomic,strong) ThermometerView *thermometer;
-@property(nonatomic,strong) NSPopUpButton *previewPicker;
+#if THERMOBAR_DEMO
 @property(nonatomic,strong) NSTextField *previewLabel;
 @property(nonatomic) NSInteger previewIndex;
+#endif
 @property(nonatomic,strong) NSArray<NSTextField *> *sensorNames;
 @property(nonatomic,strong) NSArray<NSTextField *> *sensorValues;
 @property(nonatomic,strong) NSArray<NSTextField *> *sensorKeys;
@@ -38,14 +39,6 @@ static NSView *Separator(NSRect frame) {
     NSColor *primary=NSColor.labelColor, *secondary=NSColor.secondaryLabelColor;
     NSTextField *title=Label(@"ThermoBar",13,NSFontWeightSemibold,primary,NSMakeRect(16,221,90,19));
     [self.view addSubview:title];
-    self.previewPicker=[[NSPopUpButton alloc] initWithFrame:NSMakeRect(111,219,128,22) pullsDown:NO];
-    self.previewPicker.bezelStyle=NSBezelStyleRounded;
-    self.previewPicker.font=[NSFont systemFontOfSize:11 weight:NSFontWeightMedium];
-    [self.previewPicker addItemsWithTitles:@[@"Preview states…",@"Nominal preview",@"Fair preview",@"Serious preview",@"Critical preview"]];
-    self.previewPicker.target=self; self.previewPicker.action=@selector(previewPressed:);
-    [self.previewPicker setAccessibilityLabel:@"Preview thermal state; choose Return to live to exit preview"];
-    self.previewPicker.toolTip=@"Illustrate thermal-state animations without heating your Mac. Select Return to live to exit preview.";
-    [self.view addSubview:self.previewPicker];
     NSButton *quit=TextButton(@"Quit",self,@selector(quit:),NSMakeRect(242,219,42,22));
     [quit setAccessibilityLabel:@"Quit ThermoBar"]; [self.view addSubview:quit];
     self.tabs=[NSSegmentedControl segmentedControlWithLabels:@[@"Overview",@"Sensors",@"Activity"] trackingMode:NSSegmentSwitchTrackingSelectOne target:self action:@selector(tabPressed:)];
@@ -54,8 +47,10 @@ static NSView *Separator(NSRect frame) {
     NSRect panelFrame=NSMakeRect(16,37,268,139);
     NSView *overview=[[NSView alloc] initWithFrame:panelFrame];
     self.thermometer=[[ThermometerView alloc] initWithFrame:NSMakeRect(0,0,268,120)]; [overview addSubview:self.thermometer];
+#if THERMOBAR_DEMO
     self.previewLabel=Label(@"Preview • not live · illustrative, not thresholds",10,NSFontWeightSemibold,secondary,NSMakeRect(0,122,268,15));
     self.previewLabel.hidden=YES; [overview addSubview:self.previewLabel];
+#endif
     NSView *sensors=[[NSView alloc] initWithFrame:panelFrame];
     [sensors addSubview:Label(@"Internal sensors",12,NSFontWeightSemibold,primary,NSMakeRect(0,121,268,16))];
     NSMutableArray *names=[NSMutableArray array], *values=[NSMutableArray array], *keys=[NSMutableArray array];
@@ -91,38 +86,48 @@ static NSView *Separator(NSRect frame) {
     self.selectedTab=tab;
     self.tabs.selectedSegment=tab;
     for(NSUInteger i=0;i<self.panels.count;i++) self.panels[i].hidden=(i!=(NSUInteger)tab);
-    if(tab!=ThermoTabOverview) { [self selectPreview:0]; [self.thermometer stopAnimating]; }
-    self.previewPicker.hidden=(tab!=ThermoTabOverview);
+    if(tab!=ThermoTabOverview) {
+#if THERMOBAR_DEMO
+        [self selectPreview:0];
+#endif
+        [self.thermometer stopAnimating];
+    }
     if(tab==ThermoTabOverview && self.state) [self showOverviewTemperature];
     if(self.onTabChanged) self.onTabChanged(tab);
 }
-- (void)previewPressed:(NSPopUpButton *)sender { [self selectPreview:sender.indexOfSelectedItem]; }
+#if THERMOBAR_DEMO
 - (void)selectPreview:(NSInteger)index {
     if(index<0 || index>4 || (index!=0 && self.selectedTab!=ThermoTabOverview)) return;
     self.previewIndex=index;
-    [self.previewPicker itemAtIndex:0].title=index==0 ? @"Preview states…" : @"Return to live";
-    [self.previewPicker selectItemAtIndex:index];
     self.previewLabel.hidden=(index==0);
     if(self.selectedTab==ThermoTabOverview) [self showOverviewTemperature];
 }
+#endif
 - (void)showOverviewTemperature {
+#if THERMOBAR_DEMO
     if(self.previewIndex>0) {
         NSArray *temperatures=@[@65,@82,@95,@102];
         NSArray *states=@[@"Nominal",@"Fair",@"Serious",@"Critical"];
         NSUInteger index=(NSUInteger)self.previewIndex-1;
         [self.thermometer setIllustrative:YES];
         [self.thermometer showTemperature:temperatures[index] thermalState:states[index] animate:YES];
-    } else {
-        [self.thermometer setIllustrative:NO];
-        [self.thermometer showTemperature:self.high thermalState:self.state?:@"Unknown" animate:YES];
+        return;
     }
+    [self.thermometer setIllustrative:NO];
+#endif
+    [self.thermometer showTemperature:self.high thermalState:self.state?:@"Unknown" animate:YES];
 }
 - (void)tabPressed:(NSSegmentedControl *)sender { [self selectTab:(ThermoTab)sender.selectedSegment]; }
 - (void)quit:(id)sender { if(self.onQuit) self.onQuit(); }
 - (void)refresh:(id)sender { if(self.onRefresh) self.onRefresh(); }
 - (void)showTemperature:(NSNumber *)high state:(NSString *)state readings:(NSDictionary<NSString *,NSNumber *> *)readings sensorLabels:(NSArray<NSString *> *)labels sampled:(NSString *)sampled communityMapped:(BOOL)mapped {
     self.high=high; self.state=state; self.sampleTime.stringValue=sampled?:@"—";
-    if(self.selectedTab==ThermoTabOverview && self.previewIndex==0) [self showOverviewTemperature];
+    if(self.selectedTab==ThermoTabOverview) {
+#if THERMOBAR_DEMO
+        if(self.previewIndex==0)
+#endif
+            [self showOverviewTemperature];
+    }
     NSArray *keys=@[@"Tp05",@"Tp0D",@"Tp0L"];
     for(NSUInteger i=0;i<keys.count;i++) {
         NSString *key=keys[i]; NSNumber *reading=readings[key];
@@ -145,5 +150,10 @@ static NSView *Separator(NSRect frame) {
     self.activityStatus.stringValue=sampling ? @"Sampling for 2 seconds…" : reading ? [NSString stringWithFormat:@"%@ · %@/%@ readable",sampled?:@"",reading[@"matched"],reading[@"visible"]] : @"No sample yet";
     self.activityStatus.toolTip=@"100% equals one fully used CPU core. Inaccessible processes are omitted.";
 }
-- (void)stopAnimation { [self selectPreview:0]; [self.thermometer stopAnimating]; }
+- (void)stopAnimation {
+#if THERMOBAR_DEMO
+    [self selectPreview:0];
+#endif
+    [self.thermometer stopAnimating];
+}
 @end
