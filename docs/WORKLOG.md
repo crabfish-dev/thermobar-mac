@@ -22,3 +22,5 @@ Removed the interactive simulated state control from release builds; test-only c
 - 2027-01-01: Open-source MIT licensing and public static landing page added. Published to dedicated Cloudflare Worker custom domain thermobar.crabfish.dev, validated public signed ZIP/checksum and approved promotional video. No private process data, credentials, dependencies, new paid services or additional domains were published. All 155 app regression checks passed. Build artifacts (ZIP and full video) remain outside Git history.
 
 - 2027-01-01: Created vector-derived native icon set and version 1.5.1; notarized with Xcode, verified ZIP, built/verified local DMG with Applications link. DMG container needs separate notarization; no public DMG link until accepted by Gatekeeper. Updated public landing ZIP link/checksum.
+
+- 2027-01-01: Completed separate Apple notarization for the icon-equipped 1.5.1 DMG using an owner-configured Keychain profile. Stapled, verified disk image checksum and Gatekeeper, mounted read-only, checked nested app ticket/signature/icon, then updated existing site download options and checksums.
