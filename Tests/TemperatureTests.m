@@ -4,6 +4,7 @@
 #import "../Sources/RefreshPolicy.h"
 #import "../Sources/CPUActivity.h"
 #import "../Sources/ThermometerView.h"
+#import "../Sources/PopoverController.h"
 #define CHECK(c) do { if (!(c)) { fprintf(stderr,"Failed: %s at %d\n",#c,__LINE__); return 1; } count++; } while(0)
 int main(void) {
  @autoreleasepool {
@@ -37,6 +38,10 @@ int main(void) {
   CHECK(ThermometerLevel(@0)==0);
   CHECK(fabs(ThermometerLevel(@65)-0.65)<0.001);
   CHECK(ThermometerLevel(@125)==1);
+  CHECK(!ShouldSampleCPU(NO,ThermoTabActivity));
+  CHECK(!ShouldSampleCPU(YES,ThermoTabOverview));
+  CHECK(!ShouldSampleCPU(YES,ThermoTabSensors));
+  CHECK(ShouldSampleCPU(YES,ThermoTabActivity));
   printf("%d checks passed\n",count);
  }
 }

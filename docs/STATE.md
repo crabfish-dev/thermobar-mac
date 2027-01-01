@@ -1,5 +1,5 @@
 # Current state
-ThermoBar 1.2 is a working standalone local menu-bar application, built for arm64 macOS 13+ and verified on the owner's M3 Max (macOS 27.2.1).
+ThermoBar 1.3 is a working standalone local menu-bar application, built for arm64 macOS 13+ and verified on the owner's M3 Max (macOS 27.2.1).
 - Installed at ~/Applications/ThermoBar.app, successfully launched.
 - Read-only AppleSMC float keys Tp05, Tp0D and Tp0L return real Celsius samples. Maximum of those three is displayed; exact sensor positions are undocumented.
 - Latest installed-binary smoke snapshot: Tp05 63.00°C, Tp0D 64.75°C, Tp0L 62.48°C, highest 64.75°C; ProcessInfo thermal state Nominal.
@@ -14,3 +14,5 @@ ThermoBar 1.2 is a working standalone local menu-bar application, built for arm6
 - 1.2: compact native menu thermometer animates from zero on opening and on fresh changed readings, honors reduced motion, stops when closed. Top three readable CPU contributors are sampled for 2 seconds once per menu opening, on a utility queue; no background process scans or GPU/physical heat attribution. Explicit matched process counts and timestamps.
 - v1.1 initial measured 0.21 CPU seconds over one minute; subsequent two minutes 1.06 CPU seconds (~0.88% of one core, mixed user/menu activity not controlled). Neither establishes a measured idle reduction; scheduled nominal polling frequency reduced from six to two per minute.
 - v1.2 runtime smoke snapshot verified all three sensors and actual per-process deltas (1,022 of 1,403 visible processes matched, 2.01 seconds; standalone CPU accounting rounded to 0.01 seconds). This does not measure GPU or a particular app’s temperature.
+
+- 1.3: a compact 300×252 native popover with Overview, Sensors, and Activity. Overview opens by default; sensor keys and per-process readings are separated. CPU sampling runs only when entering or resampling Activity, and the thermometer animation runs only in Overview. 32 logic checks and 32 offscreen layout/state checks passed. Interactive live menu visibility remains unverified.

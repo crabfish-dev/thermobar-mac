@@ -7,3 +7,6 @@ Adaptive low-wakeup polling, sleep/wake lifecycle, cached read-only sensor conne
 
 ## 2027-01-01 07:55 IST
 Added event-only two-snapshot per-process activity sampling using libproc and PID start-time validation; calibrated Apple Silicon absolute timestamps against thread CPU seconds (timebase 125/3), tested percentage/delta guards, and verified the live sample with real process names and coverage. Added compact AppKit thermometer with bounded layer animation and reduced-motion support. No background enumeration or continuous animation, no root, no GPU or per-app thermal attribution. 28 tests passed. v1.1 measured CPU time was not reliably lower during mixed interactive activity; lower nominal wake frequency is confirmed by policy tests, not a measured battery claim.
+
+## 2027-01-01 — 1.3
+Replaced the crowded menu with a compact three-tab native popover. Enlarged the temperature display, retained the bounded thermometer animation, separated raw sensor keys and CPU activity, gated CPU samples on Activity only, and preserved adaptive sensor polling. Added offscreen AppKit state, data and layout checks; all 64 checks passed.

@@ -2,7 +2,7 @@
 #import "SMCTemperature.h"
 #import "RefreshPolicy.h"
 #import "CPUActivity.h"
-#import "ThermometerView.h"
+#import "PopoverController.h"
 #import <sys/sysctl.h>
 
 static NSString *thermalName(NSProcessInfoThermalState state) {
@@ -21,14 +21,15 @@ static NSString *sensorLabel(NSString *key) {
         char brand[128]={0}; size_t size=sizeof(brand);
         if (sysctlbyname("machdep.cpu.brand_string",brand,&size,NULL,0)==0 && size<=sizeof(brand) && strcmp(brand,"Apple M3 Max")==0) isM3Max=YES;
     });
-    if (!isM3Max) return key;
+    if (!isM3Max) return @"Internal sensor";
     NSDictionary *groups=@{@"Tp05":@1,@"Tp0D":@2,@"Tp0L":@3};
-    return groups[key] ? [NSString stringWithFormat:@"P-core group %@ (%@)",groups[key],key] : key;
+    return groups[key] ? [NSString stringWithFormat:@"P-core group %@",groups[key]] : key;
 }
 
-@interface ThermoBar : NSObject <NSApplicationDelegate,NSMenuDelegate>
+@interface ThermoBar : NSObject <NSApplicationDelegate,NSPopoverDelegate>
 @property(nonatomic,strong) NSStatusItem *status;
-@property(nonatomic,strong) NSMenu *menu;
+@property(nonatomic,strong) NSPopover *popover;
+@property(nonatomic,strong) PopoverController *content;
 @property(nonatomic,strong) NSTimer *timer;
 @property(nonatomic,strong) NSDateFormatter *clock;
 @property(nonatomic) BOOL menuOpen;
@@ -36,12 +37,9 @@ static NSString *sensorLabel(NSString *key) {
 @property(nonatomic,strong) NSDictionary<NSString *,NSNumber *> *readings;
 @property(nonatomic,strong) NSDate *lastRead;
 @property(nonatomic) NSProcessInfoThermalState thermalState;
-@property(nonatomic,strong) NSArray<NSMenuItem *> *sensorItems;
-@property(nonatomic,strong) NSArray<NSMenuItem *> *cpuItems;
 @property(nonatomic,strong) NSDictionary *cpuReadings;
 @property(nonatomic,strong) NSDate *cpuSampleDate;
 @property(nonatomic) BOOL samplingCPU;
-@property(nonatomic,strong) ThermometerView *thermometer;
 - (void)refresh:(id)sender;
 @end
 
@@ -52,10 +50,15 @@ static NSString *sensorLabel(NSString *key) {
     self.status.button.imagePosition=NSImageLeft;
     self.status.button.toolTip=@"ThermoBar — internal sensor temperature";
     self.status.button.font=[NSFont monospacedDigitSystemFontOfSize:12 weight:NSFontWeightMedium];
-    self.menu=[[NSMenu alloc] initWithTitle:@"ThermoBar"]; self.menu.autoenablesItems=NO; self.menu.delegate=self;
-    self.status.menu=self.menu;
+    self.status.button.target=self; self.status.button.action=@selector(togglePopover:);
+    self.content=[PopoverController new];
+    self.popover=[NSPopover new]; self.popover.contentViewController=self.content;
+    self.popover.contentSize=NSMakeSize(300,252); self.popover.behavior=NSPopoverBehaviorTransient; self.popover.delegate=self;
+    __weak ThermoBar *weakSelf=self;
+    self.content.onTabChanged=^(ThermoTab tab) { if(ShouldSampleCPU(weakSelf.menuOpen,tab)) { [weakSelf updateCPUMenu]; [weakSelf sampleContributors]; } };
+    self.content.onRefresh=^{ [weakSelf refresh:nil]; if(ShouldSampleCPU(weakSelf.menuOpen,weakSelf.content.selectedTab)) [weakSelf sampleContributors]; };
+    self.content.onQuit=^{ [weakSelf quit:nil]; };
     self.clock=[[NSDateFormatter alloc] init]; self.clock.dateStyle=NSDateFormatterNoStyle; self.clock.timeStyle=NSDateFormatterMediumStyle;
-    [self buildMenu];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(thermalChanged:) name:NSProcessInfoThermalStateDidChangeNotification object:nil];
     NSNotificationCenter *workspace=NSWorkspace.sharedWorkspace.notificationCenter;
     [workspace addObserver:self selector:@selector(didWake:) name:NSWorkspaceDidWakeNotification object:nil];
@@ -81,53 +84,19 @@ static NSString *sensorLabel(NSString *key) {
     if (!NSThread.isMainThread) { [self performSelectorOnMainThread:@selector(didWake:) withObject:note waitUntilDone:NO]; return; }
     self.sleeping=NO; CloseTemperatureSensors(); [self refresh:nil];
 }
-- (NSMenuItem *)addLine:(NSString *)title {
-    NSMenuItem *item=[[NSMenuItem alloc] initWithTitle:title action:nil keyEquivalent:@""];
-    item.enabled=NO; [self.menu addItem:item]; return item;
+- (void)togglePopover:(id)sender {
+    if(self.popover.shown) { [self.popover performClose:sender]; return; }
+    [self.content selectTab:ThermoTabOverview];
+    self.menuOpen=YES;
+    [self.popover showRelativeToRect:self.status.button.bounds ofView:self.status.button preferredEdge:NSRectEdgeMinY];
+    [self refresh:nil];
 }
-- (void)addAction:(NSString *)title selector:(SEL)selector key:(NSString *)key {
-    NSMenuItem *item=[[NSMenuItem alloc] initWithTitle:title action:selector keyEquivalent:key];
-    item.target=self; item.enabled=YES; [self.menu addItem:item];
-}
-- (void)buildMenu {
-    NSMenuItem *thermometerItem=[[NSMenuItem alloc] initWithTitle:@"Temperature" action:nil keyEquivalent:@""];
-    self.thermometer=[[ThermometerView alloc] initWithFrame:NSMakeRect(0,0,286,88)];
-    thermometerItem.view=self.thermometer; thermometerItem.enabled=YES;
-    [self.menu addItem:thermometerItem];
-    NSMutableArray<NSMenuItem *> *items=[NSMutableArray array];
-    for (NSUInteger i=0;i<4;i++) [items addObject:[self addLine:@"…"]];
-    [self.menu addItem:NSMenuItem.separatorItem];
-    for (NSUInteger i=0;i<3;i++) [items addObject:[self addLine:@"…"]];
-    [self addLine:@"Internal sensors; not a surface temperature"];
-    [items addObject:[self addLine:@"…"]];
-    self.sensorItems=items;
-    [self.menu addItem:NSMenuItem.separatorItem];
-    NSMutableArray *cpu=[NSMutableArray array];
-    [cpu addObject:[self addLine:@"Likely CPU contributors (recent activity)"]];
-    for (NSUInteger i=0;i<3;i++) [cpu addObject:[self addLine:@"—"]];
-    [cpu addObject:[self addLine:@"Not direct heat or GPU attribution"]];
-    [cpu addObject:[self addLine:@"Sampled only while menu is open"]];
-    self.cpuItems=cpu;
-    [self.menu addItem:NSMenuItem.separatorItem];
-    [self addAction:@"Refresh Now" selector:@selector(refresh:) key:@"r"];
-    [self addAction:@"Quit ThermoBar" selector:@selector(quit:) key:@"q"];
-}
-- (void)updateMenu {
+- (void)updatePopover {
     NSNumber *high=HighestTemperature(self.readings);
     NSString *state=thermalName(self.thermalState);
-    [self.thermometer showTemperature:high thermalState:state animate:YES];
-    self.sensorItems[0].title=high ? [NSString stringWithFormat:@"Internal temperature: %.1f°C",high.doubleValue] : @"Internal temperature unavailable";
-    self.sensorItems[1].title=high ? @"Hottest available reading of Tp05 / Tp0D / Tp0L" : @"Temperature sensor read not available on this Mac";
-    self.sensorItems[2].title=[NSString stringWithFormat:@"macOS thermal state: %@",state];
-    self.sensorItems[3].title=@"Group names use the community M3 Max mapping";
-    self.sensorItems[3].hidden=![sensorLabel(@"Tp05") hasPrefix:@"P-core group"];
-    NSArray *keys=@[@"Tp05",@"Tp0D",@"Tp0L"];
-    for (NSUInteger i=0;i<keys.count;i++) {
-        NSString *key=keys[i]; NSNumber *reading=self.readings[key];
-        self.sensorItems[4+i].title=reading ? [NSString stringWithFormat:@"%@: %.1f°C",sensorLabel(key),reading.doubleValue] : [NSString stringWithFormat:@"%@: unavailable",sensorLabel(key)];
-    }
-    NSTimeInterval background=RefreshInterval(self.thermalState,NO);
-    self.sensorItems[7].title=[NSString stringWithFormat:@"Sampled %@ · Background %.0f sec",[self.clock stringFromDate:self.lastRead],background];
+    NSArray *labels=@[sensorLabel(@"Tp05"),sensorLabel(@"Tp0D"),sensorLabel(@"Tp0L")];
+    NSString *sampled=[NSString stringWithFormat:@"Updated %@",[self.clock stringFromDate:self.lastRead]];
+    [self.content showTemperature:high state:state readings:self.readings sensorLabels:labels sampled:sampled communityMapped:[labels[0] hasPrefix:@"P-core group"]];
 }
 - (void)refresh:(id)sender {
     if (self.sleeping) return;
@@ -141,34 +110,25 @@ static NSString *sensorLabel(NSString *key) {
     if (![self.status.button.title isEqualToString:title]) self.status.button.title=title;
     if (![self.status.button.toolTip isEqualToString:tooltip]) self.status.button.toolTip=tooltip;
     // Never rebuild a closed menu on background timer events.
-    if (self.menuOpen) [self updateMenu];
+    if (self.menuOpen) [self updatePopover];
     [self scheduleNext];
 }
 - (void)updateCPUMenu {
     NSString *date=self.cpuSampleDate ? [self.clock stringFromDate:self.cpuSampleDate] : nil;
-    self.cpuItems[0].title=self.samplingCPU ? @"Likely CPU contributors (sampling 2 sec…)" : @"Likely CPU contributors (recent activity)";
-    NSArray *rows=self.cpuReadings[@"processes"];
-    for (NSUInteger i=0;i<3;i++) {
-        if (i<rows.count) {
-            NSDictionary *row=rows[i]; self.cpuItems[i+1].title=[NSString stringWithFormat:@"%@ · %.1f%% CPU",row[@"name"],[row[@"cpu_percent"] doubleValue]];
-        } else self.cpuItems[i+1].title=self.samplingCPU ? @"—" : @"No additional activity sampled";
-    }
-    if (date) self.cpuItems[5].title=[NSString stringWithFormat:@"%@ · %@/%@ processes readable/matched",date,self.cpuReadings[@"matched"],self.cpuReadings[@"visible"]];
-    else self.cpuItems[5].title=@"Sampled only while menu is open";
+    [self.content showCPU:self.cpuReadings sampled:date sampling:self.samplingCPU];
 }
 - (void)sampleContributors {
-    if (self.samplingCPU) return;
+    if (self.samplingCPU || !ShouldSampleCPU(self.menuOpen,self.content.selectedTab)) return;
     self.samplingCPU=YES; [self updateCPUMenu];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY,0), ^{
         NSDictionary *sample=SampleCPUActivity(2);
         dispatch_async(dispatch_get_main_queue(), ^{
             self.samplingCPU=NO; self.cpuSampleDate=NSDate.date; self.cpuReadings=sample;
-            if (self.menuOpen) [self updateCPUMenu];
+            if (ShouldSampleCPU(self.menuOpen,self.content.selectedTab)) [self updateCPUMenu];
         });
     });
 }
-- (void)menuWillOpen:(NSMenu *)menu { self.menuOpen=YES; [self refresh:nil]; [self sampleContributors]; }
-- (void)menuDidClose:(NSMenu *)menu { self.menuOpen=NO; [self.thermometer stopAnimating]; [self scheduleNext]; }
+- (void)popoverDidClose:(NSNotification *)note { self.menuOpen=NO; [self.content stopAnimation]; [self scheduleNext]; }
 - (void)quit:(id)sender { [NSApplication.sharedApplication terminate:nil]; }
 - (void)applicationWillTerminate:(NSNotification *)note {
     [self.timer invalidate]; CloseTemperatureSensors();
