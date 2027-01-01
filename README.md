@@ -1,4 +1,6 @@
 # ThermoBar
+
+Free and open source under the [MIT License](LICENSE). [Website and direct download](https://thermobar.crabfish.dev/).
 A lightweight, local-only macOS menu bar utility for Apple Silicon, developed and tested on an M3 Max. Double-click the installed ThermoBar.app; no Terminal or root access is needed. The menu bar shows the highest currently readable temperature from Apple SMC keys Tp05, Tp0D, and Tp0L. Click it for the compact Overview, with separate Sensors and Activity tabs.
 
 ## Accuracy and compatibility
@@ -31,3 +33,11 @@ Open `ThermoBar.xcodeproj` in Xcode; select the ThermoBar scheme. The source tar
 For a direct-download release, the account holder can select Product → Archive, then Organizer → Distribute App → Developer ID. Use the Upload destination for Apple notarization, wait for the archive to be ready, and export the notarized app. Xcode must be signed into the intended Developer account with an installed Developer ID Application certificate. Alternatively `DEVELOPMENT_TEAM=<your team ID> ./scripts/distribute.sh` archives, uploads using Xcode's existing account, exports, staples the ticket, verifies with Gatekeeper, packages a ZIP preserving the ticket, unpacks and re-verifies it, then produces SHA-256 checksums. It intentionally stops if the ticket is not available. See Apple's [notarization documentation](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution). No account secrets or development team IDs are checked into the project. It does not install the app, publish a GitHub release or change Gatekeeper settings.
 
 To install a notarized direct-download ZIP, extract it in Finder, drag ThermoBar.app to Applications, and open it. The target architecture and minimum OS metadata are arm64 and macOS 13, but runtime sensor tests have only been performed on the M3 Max; other supported Apple Silicon machines must be tested independently and may show the macOS thermal state fallback. The app uses an undocumented, read-only AppleSMC interface and is not represented as Mac App Store-approved. Notarization is not App Review.
+
+## Landing page
+
+The static Cloudflare Workers site lives in `web/`. From an authorized Cloudflare account, use `./scripts/build-site.sh /path/to/verified/ThermoBar-1.5-macOS-arm64.zip /path/to/approved/ThermoBar-Promo-v3-Gemini.mp4` and `wrangler deploy --config web/wrangler.json`. The builder rejects any archive not matching the verified release digest and keeps the distributed ZIP and promotional MP4 out of source control. The approved public demo video is copied only to the deployment output, never its private source project. The site publishes the original screenshots from `docs/screenshots/`; those are illustrative and show no real process data.
+
+## License
+
+ThermoBar’s original code and documentation are MIT licensed. Apple framework interfaces, Apple and macOS marks, OS UI system assets and other third-party material remain subject to their respective terms. The community iSMC sensor table is linked as a reference for the three observed sensor labels; its code is not bundled.

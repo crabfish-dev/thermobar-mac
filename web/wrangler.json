@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/configuration/",
+  "name": "thermobar",
+  "compatibility_date": "2026-12-31",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {"pattern": "thermobar.crabfish.dev", "custom_domain": true}
+  ],
+  "assets": {"directory": "../build/website", "not_found_handling": "404-page"}
+}
