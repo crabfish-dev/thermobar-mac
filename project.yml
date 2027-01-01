@@ -1,0 +1,34 @@
+name: ThermoBar
+options:
+  deploymentTarget:
+    macOS: '13.0'
+settings:
+  base:
+    ARCHS: arm64
+    MACOSX_DEPLOYMENT_TARGET: '13.0'
+    CLANG_ENABLE_OBJC_ARC: YES
+    ENABLE_HARDENED_RUNTIME: YES
+    ENABLE_APP_SANDBOX: NO
+    CODE_SIGN_STYLE: Automatic
+    INFOPLIST_FILE: Info.plist
+    GENERATE_INFOPLIST_FILE: NO
+    PRODUCT_BUNDLE_IDENTIFIER: dev.crabfish.thermobar
+    PRODUCT_NAME: ThermoBar
+    GCC_WARN_INHIBIT_ALL_WARNINGS: NO
+  configs:
+    Release:
+      GCC_OPTIMIZATION_LEVEL: 2
+      DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+targets:
+  ThermoBar:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources
+    dependencies:
+      - sdk: AppKit.framework
+      - sdk: IOKit.framework
+      - sdk: QuartzCore.framework
+    scheme:
+      archive:
+        config: Release

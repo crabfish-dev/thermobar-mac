@@ -1,0 +1,351 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		142D178EDA945F2E5CE00F69 /* SMCTemperature.m in Sources */ = {isa = PBXBuildFile; fileRef = 00A56C89FCFF7038E54C54D2 /* SMCTemperature.m */; };
+		1E4F44580EE04D1B708698D9 /* IOKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EF3C40BF635342C17057499A /* IOKit.framework */; };
+		43C3738210B2F664580F01B6 /* CPUActivity.m in Sources */ = {isa = PBXBuildFile; fileRef = 59A0BE068EB83F25297BA51D /* CPUActivity.m */; };
+		51DB55FA2BF820205F9B3372 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D7DA20C45650FBD54CAD4A27 /* QuartzCore.framework */; };
+		60B085686EB25246FA96FEE6 /* ThermometerView.m in Sources */ = {isa = PBXBuildFile; fileRef = 0FBBB928A424294FA4A2A06A /* ThermometerView.m */; };
+		ADF888F7CED9A116D0B12BA1 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 3BACCA9CB44548937DA8CBD1 /* main.m */; };
+		B6F3B41C1F306205EDC40928 /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 346AE2E91EB520AC99003F4D /* AppKit.framework */; };
+		C8B6729AB4685ABE68C750C1 /* PopoverController.m in Sources */ = {isa = PBXBuildFile; fileRef = F4E79B8C19696FF535D91B51 /* PopoverController.m */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		00A56C89FCFF7038E54C54D2 /* SMCTemperature.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SMCTemperature.m; sourceTree = "<group>"; };
+		0FBBB928A424294FA4A2A06A /* ThermometerView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ThermometerView.m; sourceTree = "<group>"; };
+		346AE2E91EB520AC99003F4D /* AppKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppKit.framework; path = System/Library/Frameworks/AppKit.framework; sourceTree = SDKROOT; };
+		3BACCA9CB44548937DA8CBD1 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
+		59A0BE068EB83F25297BA51D /* CPUActivity.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CPUActivity.m; sourceTree = "<group>"; };
+		7E5776A144E2A2D43AD564B7 /* RefreshPolicy.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RefreshPolicy.h; sourceTree = "<group>"; };
+		858252B95F3168E02EDA398F /* ThermoBar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ThermoBar.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		86F46ED01BE3D1212EA9E78A /* ThermometerView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ThermometerView.h; sourceTree = "<group>"; };
+		BC78EF55E8D9D61C2A933FB6 /* CPUActivity.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CPUActivity.h; sourceTree = "<group>"; };
+		D18C191CBD5CB917AE62E31E /* PopoverController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PopoverController.h; sourceTree = "<group>"; };
+		D7DA20C45650FBD54CAD4A27 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		EF3C40BF635342C17057499A /* IOKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOKit.framework; path = System/Library/Frameworks/IOKit.framework; sourceTree = SDKROOT; };
+		F4E79B8C19696FF535D91B51 /* PopoverController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PopoverController.m; sourceTree = "<group>"; };
+		F731E09233675729F9289E2F /* SMCTemperature.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SMCTemperature.h; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		CC526B1E1F9DB0A4375CB7ED /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B6F3B41C1F306205EDC40928 /* AppKit.framework in Frameworks */,
+				1E4F44580EE04D1B708698D9 /* IOKit.framework in Frameworks */,
+				51DB55FA2BF820205F9B3372 /* QuartzCore.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0D1695167BE6C1ABCD717DFB /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				346AE2E91EB520AC99003F4D /* AppKit.framework */,
+				EF3C40BF635342C17057499A /* IOKit.framework */,
+				D7DA20C45650FBD54CAD4A27 /* QuartzCore.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		85418EE6072DC3E1BC7270E2 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				858252B95F3168E02EDA398F /* ThermoBar.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B9EA83C914842BA1DC9248EC = {
+			isa = PBXGroup;
+			children = (
+				F64F7D5BEBCD5419CC8C0E04 /* Sources */,
+				0D1695167BE6C1ABCD717DFB /* Frameworks */,
+				85418EE6072DC3E1BC7270E2 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F64F7D5BEBCD5419CC8C0E04 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				BC78EF55E8D9D61C2A933FB6 /* CPUActivity.h */,
+				59A0BE068EB83F25297BA51D /* CPUActivity.m */,
+				3BACCA9CB44548937DA8CBD1 /* main.m */,
+				D18C191CBD5CB917AE62E31E /* PopoverController.h */,
+				F4E79B8C19696FF535D91B51 /* PopoverController.m */,
+				7E5776A144E2A2D43AD564B7 /* RefreshPolicy.h */,
+				F731E09233675729F9289E2F /* SMCTemperature.h */,
+				00A56C89FCFF7038E54C54D2 /* SMCTemperature.m */,
+				86F46ED01BE3D1212EA9E78A /* ThermometerView.h */,
+				0FBBB928A424294FA4A2A06A /* ThermometerView.m */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		451AE38B30693E08C4C6A8E2 /* ThermoBar */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 06AC35DE60ABC20D0ECF2F40 /* Build configuration list for PBXNativeTarget "ThermoBar" */;
+			buildPhases = (
+				72F518E248231598CAF924B5 /* Sources */,
+				CC526B1E1F9DB0A4375CB7ED /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ThermoBar;
+			packageProductDependencies = (
+			);
+			productName = ThermoBar;
+			productReference = 858252B95F3168E02EDA398F /* ThermoBar.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		017D8F702BBF9FF88F988EE6 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					451AE38B30693E08C4C6A8E2 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 28F29B5D3A521BD0ADF47B56 /* Build configuration list for PBXProject "ThermoBar" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = B9EA83C914842BA1DC9248EC;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 85418EE6072DC3E1BC7270E2 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				451AE38B30693E08C4C6A8E2 /* ThermoBar */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		72F518E248231598CAF924B5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				43C3738210B2F664580F01B6 /* CPUActivity.m in Sources */,
+				C8B6729AB4685ABE68C750C1 /* PopoverController.m in Sources */,
+				142D178EDA945F2E5CE00F69 /* SMCTemperature.m in Sources */,
+				60B085686EB25246FA96FEE6 /* ThermometerView.m in Sources */,
+				ADF888F7CED9A116D0B12BA1 /* main.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		0686FCD7404E1F92C80EAB82 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		06A0B79263C6F42BB2840AB4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 2;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_INHIBIT_ALL_WARNINGS = NO;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.crabfish.thermobar;
+				PRODUCT_NAME = ThermoBar;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		5562DBF0A634C31C7D2C7788 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_INHIBIT_ALL_WARNINGS = NO;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.crabfish.thermobar;
+				PRODUCT_NAME = ThermoBar;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		BD6BF29B45C3D803F894177C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		06AC35DE60ABC20D0ECF2F40 /* Build configuration list for PBXNativeTarget "ThermoBar" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0686FCD7404E1F92C80EAB82 /* Debug */,
+				BD6BF29B45C3D803F894177C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		28F29B5D3A521BD0ADF47B56 /* Build configuration list for PBXProject "ThermoBar" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5562DBF0A634C31C7D2C7788 /* Debug */,
+				06A0B79263C6F42BB2840AB4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 017D8F702BBF9FF88F988EE6 /* Project object */;
+}

@@ -16,3 +16,5 @@ Added isolated, labeled thermal-state animation previews from the Overview heade
 
 ## 2027-01-01 — 1.5
 Removed the interactive simulated state control from release builds; test-only compile flag enables a separate offscreen native screenshot harness. Generated release assets for Nominal, Fair, Serious, Critical, Sensors and Activity with illustrative data and reviewed each image. Release and demo tests remain independently exercised (155 total checks).
+
+- 2027-01-01: Added reproducible native Xcode project and local Developer ID / notarization ZIP pipeline. Built signed hardened archive, uploaded with existing Xcode account, exported, stapled, verified signature/Gatekeeper, re-unpacked and tested the ZIP on the M3 Max. No public binary release or installed app change.
