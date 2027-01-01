@@ -1,5 +1,7 @@
 #import <AppKit/AppKit.h>
 #import "SMCTemperature.h"
+#import "RefreshPolicy.h"
+#import <sys/sysctl.h>
 
 static NSString *thermalName(NSProcessInfoThermalState state) {
     switch (state) {
@@ -10,11 +12,29 @@ static NSString *thermalName(NSProcessInfoThermalState state) {
         default: return @"Unknown";
     }
 }
+static NSString *sensorLabel(NSString *key) {
+    static BOOL isM3Max=NO;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        char brand[128]={0}; size_t size=sizeof(brand);
+        if (sysctlbyname("machdep.cpu.brand_string",brand,&size,NULL,0)==0 && size<=sizeof(brand) && strcmp(brand,"Apple M3 Max")==0) isM3Max=YES;
+    });
+    if (!isM3Max) return key;
+    NSDictionary *groups=@{@"Tp05":@1,@"Tp0D":@2,@"Tp0L":@3};
+    return groups[key] ? [NSString stringWithFormat:@"P-core group %@ (%@)",groups[key],key] : key;
+}
+
 @interface ThermoBar : NSObject <NSApplicationDelegate,NSMenuDelegate>
 @property(nonatomic,strong) NSStatusItem *status;
 @property(nonatomic,strong) NSMenu *menu;
 @property(nonatomic,strong) NSTimer *timer;
 @property(nonatomic,strong) NSDateFormatter *clock;
+@property(nonatomic) BOOL menuOpen;
+@property(nonatomic) BOOL sleeping;
+@property(nonatomic,strong) NSDictionary<NSString *,NSNumber *> *readings;
+@property(nonatomic,strong) NSDate *lastRead;
+@property(nonatomic) NSProcessInfoThermalState thermalState;
+@property(nonatomic,strong) NSArray<NSMenuItem *> *sensorItems;
 - (void)refresh:(id)sender;
 @end
 
@@ -28,49 +48,89 @@ static NSString *thermalName(NSProcessInfoThermalState state) {
     self.menu=[[NSMenu alloc] initWithTitle:@"ThermoBar"]; self.menu.autoenablesItems=NO; self.menu.delegate=self;
     self.status.menu=self.menu;
     self.clock=[[NSDateFormatter alloc] init]; self.clock.dateStyle=NSDateFormatterNoStyle; self.clock.timeStyle=NSDateFormatterMediumStyle;
-    [self refresh:nil];
-    self.timer=[NSTimer timerWithTimeInterval:10 target:self selector:@selector(refresh:) userInfo:nil repeats:YES];
-    self.timer.tolerance=2;
-    [NSRunLoop.mainRunLoop addTimer:self.timer forMode:NSRunLoopCommonModes];
+    [self buildMenu];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(thermalChanged:) name:NSProcessInfoThermalStateDidChangeNotification object:nil];
-    [NSWorkspace.sharedWorkspace.notificationCenter addObserver:self selector:@selector(thermalChanged:) name:NSWorkspaceDidWakeNotification object:nil];
+    NSNotificationCenter *workspace=NSWorkspace.sharedWorkspace.notificationCenter;
+    [workspace addObserver:self selector:@selector(didWake:) name:NSWorkspaceDidWakeNotification object:nil];
+    [workspace addObserver:self selector:@selector(willSleep:) name:NSWorkspaceWillSleepNotification object:nil];
+    [self refresh:nil];
+}
+- (void)scheduleNext {
+    [self.timer invalidate]; self.timer=nil;
+    if (self.sleeping) return;
+    NSTimeInterval interval=RefreshInterval(self.thermalState,self.menuOpen);
+    self.timer=[NSTimer timerWithTimeInterval:interval target:self selector:@selector(refresh:) userInfo:nil repeats:NO];
+    self.timer.tolerance=MIN(interval * 0.2,5);
+    [NSRunLoop.mainRunLoop addTimer:self.timer forMode:NSRunLoopCommonModes];
 }
 - (void)thermalChanged:(NSNotification *)note {
     if (NSThread.isMainThread) [self refresh:nil]; else [self performSelectorOnMainThread:@selector(refresh:) withObject:nil waitUntilDone:NO];
 }
-- (void)addLine:(NSString *)title {
+- (void)willSleep:(NSNotification *)note {
+    if (!NSThread.isMainThread) { [self performSelectorOnMainThread:@selector(willSleep:) withObject:note waitUntilDone:NO]; return; }
+    self.sleeping=YES; [self.timer invalidate]; self.timer=nil; CloseTemperatureSensors();
+}
+- (void)didWake:(NSNotification *)note {
+    if (!NSThread.isMainThread) { [self performSelectorOnMainThread:@selector(didWake:) withObject:note waitUntilDone:NO]; return; }
+    self.sleeping=NO; CloseTemperatureSensors(); [self refresh:nil];
+}
+- (NSMenuItem *)addLine:(NSString *)title {
     NSMenuItem *item=[[NSMenuItem alloc] initWithTitle:title action:nil keyEquivalent:@""];
-    item.enabled=NO; [self.menu addItem:item];
+    item.enabled=NO; [self.menu addItem:item]; return item;
 }
 - (void)addAction:(NSString *)title selector:(SEL)selector key:(NSString *)key {
     NSMenuItem *item=[[NSMenuItem alloc] initWithTitle:title action:selector keyEquivalent:key];
     item.target=self; item.enabled=YES; [self.menu addItem:item];
 }
-- (void)refresh:(id)sender {
-    NSDictionary *readings=ReadTemperatureSensors();
-    NSNumber *high=HighestTemperature(readings);
-    NSString *state=thermalName(NSProcessInfo.processInfo.thermalState);
-    self.status.button.title=high ? [NSString stringWithFormat:@"%.0f°C",high.doubleValue] : [NSString stringWithFormat:@" %@",state];
-    self.status.button.toolTip=[NSString stringWithFormat:@"ThermoBar • macOS thermal state: %@",state];
-    [self.menu removeAllItems];
+- (void)buildMenu {
     [self addLine:@"ThermoBar"];
-    [self addLine:high ? [NSString stringWithFormat:@"Internal temperature: %.1f°C",high.doubleValue] : @"Internal temperature unavailable"];
-    [self addLine:high ? @"Hottest available reading of Tp05 / Tp0D / Tp0L" : @"Temperature sensor read not available on this Mac"];
-    [self addLine:[NSString stringWithFormat:@"macOS thermal state: %@",state]];
+    NSMutableArray<NSMenuItem *> *items=[NSMutableArray array];
+    for (NSUInteger i=0;i<4;i++) [items addObject:[self addLine:@"…"]];
     [self.menu addItem:NSMenuItem.separatorItem];
-    for (NSString *key in [readings.allKeys sortedArrayUsingSelector:@selector(compare:)]) {
-        [self addLine:[NSString stringWithFormat:@"%@: %.1f°C",key,[readings[key] doubleValue]]];
-    }
-    [self addLine:high ? @"Internal sensors; not a surface temperature" : @"Thermal state is still available"];
-    [self addLine:[NSString stringWithFormat:@"Updated %@ · Every 10 sec",[self.clock stringFromDate:NSDate.date]]];
+    for (NSUInteger i=0;i<3;i++) [items addObject:[self addLine:@"…"]];
+    [self addLine:@"Internal sensors; not a surface temperature"];
+    [items addObject:[self addLine:@"…"]];
+    self.sensorItems=items;
     [self.menu addItem:NSMenuItem.separatorItem];
     [self addAction:@"Refresh Now" selector:@selector(refresh:) key:@"r"];
     [self addAction:@"Quit ThermoBar" selector:@selector(quit:) key:@"q"];
 }
-- (void)menuWillOpen:(NSMenu *)menu { [self refresh:nil]; }
+- (void)updateMenu {
+    NSNumber *high=HighestTemperature(self.readings);
+    NSString *state=thermalName(self.thermalState);
+    self.sensorItems[0].title=high ? [NSString stringWithFormat:@"Internal temperature: %.1f°C",high.doubleValue] : @"Internal temperature unavailable";
+    self.sensorItems[1].title=high ? @"Hottest available reading of Tp05 / Tp0D / Tp0L" : @"Temperature sensor read not available on this Mac";
+    self.sensorItems[2].title=[NSString stringWithFormat:@"macOS thermal state: %@",state];
+    self.sensorItems[3].title=@"Group names use the community M3 Max mapping";
+    self.sensorItems[3].hidden=![sensorLabel(@"Tp05") hasPrefix:@"P-core group"];
+    NSArray *keys=@[@"Tp05",@"Tp0D",@"Tp0L"];
+    for (NSUInteger i=0;i<keys.count;i++) {
+        NSString *key=keys[i]; NSNumber *reading=self.readings[key];
+        self.sensorItems[4+i].title=reading ? [NSString stringWithFormat:@"%@: %.1f°C",sensorLabel(key),reading.doubleValue] : [NSString stringWithFormat:@"%@: unavailable",sensorLabel(key)];
+    }
+    NSTimeInterval background=RefreshInterval(self.thermalState,NO);
+    self.sensorItems[7].title=[NSString stringWithFormat:@"Sampled %@ · Background %.0f sec",[self.clock stringFromDate:self.lastRead],background];
+}
+- (void)refresh:(id)sender {
+    if (self.sleeping) return;
+    self.readings=ReadTemperatureSensors();
+    self.lastRead=NSDate.date;
+    NSNumber *high=HighestTemperature(self.readings);
+    self.thermalState=NSProcessInfo.processInfo.thermalState;
+    NSString *state=thermalName(self.thermalState);
+    NSString *title=high ? [NSString stringWithFormat:@"%.0f°C",high.doubleValue] : [NSString stringWithFormat:@" %@",state];
+    NSString *tooltip=[NSString stringWithFormat:@"ThermoBar • macOS thermal state: %@",state];
+    if (![self.status.button.title isEqualToString:title]) self.status.button.title=title;
+    if (![self.status.button.toolTip isEqualToString:tooltip]) self.status.button.toolTip=tooltip;
+    // Never rebuild a closed menu on background timer events.
+    if (self.menuOpen) [self updateMenu];
+    [self scheduleNext];
+}
+- (void)menuWillOpen:(NSMenu *)menu { self.menuOpen=YES; [self refresh:nil]; }
+- (void)menuDidClose:(NSMenu *)menu { self.menuOpen=NO; [self scheduleNext]; }
 - (void)quit:(id)sender { [NSApplication.sharedApplication terminate:nil]; }
 - (void)applicationWillTerminate:(NSNotification *)note {
-    [self.timer invalidate];
+    [self.timer invalidate]; CloseTemperatureSensors();
     [NSNotificationCenter.defaultCenter removeObserver:self];
     [NSWorkspace.sharedWorkspace.notificationCenter removeObserver:self];
 }
@@ -83,7 +143,7 @@ int main(int argc, const char *argv[]) {
             NSNumber *high=HighestTemperature(readings);
             NSDictionary *snapshot=@{@"sensors_celsius":readings,@"highest_celsius":high?:NSNull.null,@"thermal_state":thermalName(NSProcessInfo.processInfo.thermalState)};
             NSData *json=[NSJSONSerialization dataWithJSONObject:snapshot options:NSJSONWritingSortedKeys error:nil];
-            if(!json)return 1; fwrite(json.bytes,1,json.length,stdout); puts(""); return 0;
+            CloseTemperatureSensors(); if(!json)return 1; fwrite(json.bytes,1,json.length,stdout); puts(""); return 0;
         }
         NSApplication *app=NSApplication.sharedApplication;
         [app setActivationPolicy:NSApplicationActivationPolicyAccessory];

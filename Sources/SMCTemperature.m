@@ -41,20 +41,33 @@ static NSNumber *readKey(io_connect_t conn,const char *key) {
     if (!smcCall(conn,&in,&out)) return nil;
     return DecodeTemperature(type,out.bytes,len);
 }
-NSDictionary<NSString *,NSNumber *> *ReadTemperatureSensors(void) {
-    NSMutableDictionary *result=[NSMutableDictionary dictionary];
+// Main-thread-only callers. Reuse one read-only connection to avoid opening a user client each poll.
+static io_connect_t cachedConnection=0;
+void CloseTemperatureSensors(void) {
+    if (cachedConnection) IOServiceClose(cachedConnection);
+    cachedConnection=0;
+}
+static BOOL openConnection(void) {
+    if (cachedConnection) return YES;
     io_service_t service=IOServiceGetMatchingService(kIOMainPortDefault,IOServiceMatching("AppleSMC"));
-    if (!service) return result;
+    if (!service) return NO;
     io_connect_t conn=0; kern_return_t rc=IOServiceOpen(service,mach_task_self(),0,&conn);
     IOObjectRelease(service);
-    if (rc!=KERN_SUCCESS) return result;
-    // The three Tp keys below were confirmed replying on the target M3 Max. Exact Apple sensor locations are undocumented.
+    if (rc!=KERN_SUCCESS) return NO;
+    cachedConnection=conn; return YES;
+}
+NSDictionary<NSString *,NSNumber *> *ReadTemperatureSensors(void) {
+    NSMutableDictionary *result=[NSMutableDictionary dictionaryWithCapacity:3];
+    if (!openConnection()) return result;
+    // Verified keys on the target M3 Max; exact Apple sensor locations are undocumented.
     const char *keys[]={"Tp05","Tp0D","Tp0L"};
     for (NSUInteger i=0;i<sizeof(keys)/sizeof(keys[0]);i++) {
-        NSNumber *n=readKey(conn,keys[i]);
+        NSNumber *n=readKey(cachedConnection,keys[i]);
         if (n) result[[NSString stringWithUTF8String:keys[i]]]=n;
     }
-    IOServiceClose(conn); return [result copy];
+    // Recover on the next refresh if the cached connection becomes invalid.
+    if (!result.count) CloseTemperatureSensors();
+    return [result copy];
 }
 NSNumber *HighestTemperature(NSDictionary<NSString *,NSNumber *> *sample) {
     NSNumber *max=nil;

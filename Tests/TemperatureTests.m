@@ -1,6 +1,7 @@
 #import <Foundation/Foundation.h>
 #import "../Sources/SMCTemperature.h"
 #import <math.h>
+#import "../Sources/RefreshPolicy.h"
 #define CHECK(c) do { if (!(c)) { fprintf(stderr,"Failed: %s at %d\n",#c,__LINE__); return 1; } count++; } while(0)
 int main(void) {
  @autoreleasepool {
@@ -19,6 +20,12 @@ int main(void) {
   CHECK([HighestTemperature(@{@"Tp05":@64.7,@"Tp0D":@65.2,@"Tp0L":@64.1}) doubleValue]==65.2);
   CHECK([HighestTemperature(@{@"Tp05":@0,@"Tp0D":@61,@"Tp0L":@200}) doubleValue]==61);
   CHECK(HighestTemperature(@{@"Tp05":@200,@"Tp0D":@0})==nil);
+  CHECK(RefreshInterval(NSProcessInfoThermalStateNominal,NO)==30);
+  CHECK(RefreshInterval(NSProcessInfoThermalStateFair,NO)==10);
+  CHECK(RefreshInterval(NSProcessInfoThermalStateSerious,NO)==5);
+  CHECK(RefreshInterval(NSProcessInfoThermalStateCritical,NO)==5);
+  CHECK(RefreshInterval(NSProcessInfoThermalStateNominal,YES)==5);
+  CHECK(RefreshInterval((NSProcessInfoThermalState)99,NO)==10);
   printf("%d checks passed\n",count);
  }
 }
