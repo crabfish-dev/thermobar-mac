@@ -14,6 +14,7 @@
 		60B085686EB25246FA96FEE6 /* ThermometerView.m in Sources */ = {isa = PBXBuildFile; fileRef = 0FBBB928A424294FA4A2A06A /* ThermometerView.m */; };
 		ADF888F7CED9A116D0B12BA1 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 3BACCA9CB44548937DA8CBD1 /* main.m */; };
 		B6F3B41C1F306205EDC40928 /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 346AE2E91EB520AC99003F4D /* AppKit.framework */; };
+		C444D1541810FE2313F40AA1 /* ThermoBar.icns in Resources */ = {isa = PBXBuildFile; fileRef = 99CE31B486CA141897900AE7 /* ThermoBar.icns */; };
 		C8B6729AB4685ABE68C750C1 /* PopoverController.m in Sources */ = {isa = PBXBuildFile; fileRef = F4E79B8C19696FF535D91B51 /* PopoverController.m */; };
 /* End PBXBuildFile section */
 
@@ -26,6 +27,7 @@
 		7E5776A144E2A2D43AD564B7 /* RefreshPolicy.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RefreshPolicy.h; sourceTree = "<group>"; };
 		858252B95F3168E02EDA398F /* ThermoBar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ThermoBar.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		86F46ED01BE3D1212EA9E78A /* ThermometerView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ThermometerView.h; sourceTree = "<group>"; };
+		99CE31B486CA141897900AE7 /* ThermoBar.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = ThermoBar.icns; sourceTree = "<group>"; };
 		BC78EF55E8D9D61C2A933FB6 /* CPUActivity.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CPUActivity.h; sourceTree = "<group>"; };
 		D18C191CBD5CB917AE62E31E /* PopoverController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PopoverController.h; sourceTree = "<group>"; };
 		D7DA20C45650FBD54CAD4A27 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
@@ -69,10 +71,19 @@
 		B9EA83C914842BA1DC9248EC = {
 			isa = PBXGroup;
 			children = (
+				E74FBC89BE6F4275AE0A11D1 /* Resources */,
 				F64F7D5BEBCD5419CC8C0E04 /* Sources */,
 				0D1695167BE6C1ABCD717DFB /* Frameworks */,
 				85418EE6072DC3E1BC7270E2 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		E74FBC89BE6F4275AE0A11D1 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				99CE31B486CA141897900AE7 /* ThermoBar.icns */,
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		F64F7D5BEBCD5419CC8C0E04 /* Sources */ = {
@@ -100,6 +111,7 @@
 			buildConfigurationList = 06AC35DE60ABC20D0ECF2F40 /* Build configuration list for PBXNativeTarget "ThermoBar" */;
 			buildPhases = (
 				72F518E248231598CAF924B5 /* Sources */,
+				E3B6E103D1EA910938318093 /* Resources */,
 				CC526B1E1F9DB0A4375CB7ED /* Frameworks */,
 			);
 			buildRules = (
@@ -145,6 +157,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E3B6E103D1EA910938318093 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C444D1541810FE2313F40AA1 /* ThermoBar.icns in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		72F518E248231598CAF924B5 /* Sources */ = {

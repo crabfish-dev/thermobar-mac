@@ -7,3 +7,8 @@
   Content-Type: application/zip
   Content-Disposition: attachment; filename="ThermoBar-1.5-macOS-arm64.zip"
   Cache-Control: public, max-age=86400, immutable
+
+/downloads/ThermoBar-1.5.1-macOS-arm64.zip
+  Content-Type: application/zip
+  Content-Disposition: attachment; filename="ThermoBar-1.5.1-macOS-arm64.zip"
+  Cache-Control: public, max-age=86400, immutable

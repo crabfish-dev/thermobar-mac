@@ -20,3 +20,5 @@ Removed the interactive simulated state control from release builds; test-only c
 - 2027-01-01: Added reproducible native Xcode project and local Developer ID / notarization ZIP pipeline. Built signed hardened archive, uploaded with existing Xcode account, exported, stapled, verified signature/Gatekeeper, re-unpacked and tested the ZIP on the M3 Max. No public binary release or installed app change.
 
 - 2027-01-01: Open-source MIT licensing and public static landing page added. Published to dedicated Cloudflare Worker custom domain thermobar.crabfish.dev, validated public signed ZIP/checksum and approved promotional video. No private process data, credentials, dependencies, new paid services or additional domains were published. All 155 app regression checks passed. Build artifacts (ZIP and full video) remain outside Git history.
+
+- 2027-01-01: Created vector-derived native icon set and version 1.5.1; notarized with Xcode, verified ZIP, built/verified local DMG with Applications link. DMG container needs separate notarization; no public DMG link until accepted by Gatekeeper. Updated public landing ZIP link/checksum.

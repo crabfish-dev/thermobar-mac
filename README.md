@@ -36,8 +36,12 @@ To install a notarized direct-download ZIP, extract it in Finder, drag ThermoBar
 
 ## Landing page
 
-The static Cloudflare Workers site lives in `web/`. From an authorized Cloudflare account, use `./scripts/build-site.sh /path/to/verified/ThermoBar-1.5-macOS-arm64.zip /path/to/approved/ThermoBar-Promo-v3-Gemini.mp4` and `wrangler deploy --config web/wrangler.json`. The builder rejects any archive not matching the verified release digest and keeps the distributed ZIP and promotional MP4 out of source control. The approved public demo video is copied only to the deployment output, never its private source project. The site publishes the original screenshots from `docs/screenshots/`; those are illustrative and show no real process data.
+The static Cloudflare Workers site lives in `web/`. From an authorized Cloudflare account, use `./scripts/build-site.sh /path/to/verified/ThermoBar-1.5.1-macOS-arm64.zip /path/to/approved/ThermoBar-Promo-v3-Gemini.mp4` and `wrangler deploy --config web/wrangler.json`. The builder rejects any archive not matching the verified release digest and keeps the distributed ZIP and promotional MP4 out of source control. The approved public demo video is copied only to the deployment output, never its private source project. The site publishes the original screenshots from `docs/screenshots/`; those are illustrative and show no real process data.
 
 ## License
 
 ThermoBar’s original code and documentation are MIT licensed. Apple framework interfaces, Apple and macOS marks, OS UI system assets and other third-party material remain subject to their respective terms. The community iSMC sensor table is linked as a reference for the three observed sensor labels; its code is not bundled.
+
+## 1.5.1 app icon
+
+The native macOS icon is embedded as `Resources/ThermoBar.icns` in the app bundle. Regenerate its iconset with `./scripts/make-icon.sh` (Xcode Swift, sips and iconutil; no dependencies). Both the CLI build and Xcode archive embed the same icon. The public ZIP is independently notarized and tested after extraction.
