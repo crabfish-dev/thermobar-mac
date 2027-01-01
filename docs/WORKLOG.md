@@ -1,0 +1,3 @@
+# Worklog
+## 2027-01-01 07:42 IST
+Created ThermoBar as an independent repo in Documents/elvi/thermobar. Confirmed AppleSPU/HID sensor services exist but return no temperature events. Independently probed read-only AppleSMC interface, obtained valid float readings from specific Tp keys without elevated OS credentials, implemented range/type/length validation and official thermal-state fallback. Built arm64 app, passed all 13 decoding and aggregation checks, installed ad-hoc signed local app, captured live installed-binary reading and confirmed running menu-bar process. No production FishEye app changes.
