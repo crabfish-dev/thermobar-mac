@@ -1,12 +1,16 @@
 # Current state
-ThermoBar 1.1 is a working standalone local menu-bar application, built for arm64 macOS 13+ and verified on the owner's M3 Max (macOS 27.2.1).
+ThermoBar 1.2 is a working standalone local menu-bar application, built for arm64 macOS 13+ and verified on the owner's M3 Max (macOS 27.2.1).
 - Installed at ~/Applications/ThermoBar.app, successfully launched.
 - Read-only AppleSMC float keys Tp05, Tp0D and Tp0L return real Celsius samples. Maximum of those three is displayed; exact sensor positions are undocumented.
 - Latest installed-binary smoke snapshot: Tp05 63.00°C, Tp0D 64.75°C, Tp0L 62.48°C, highest 64.75°C; ProcessInfo thermal state Nominal.
-- 19 decoder, aggregation and polling-policy checks passed, app bundle validated and ad-hoc signed.
+- 28 decoder, aggregation, polling-policy, CPU delta and thermometer-level checks passed, app bundle validated and ad-hoc signed.
 - No privileges/root, drivers, remote telemetry, login startup or hardware writes.
 - No claim of App Store or Gatekeeper distribution compatibility; unsupported/unavailable sensor reads fall back to the OS thermal categories. GUI user inspection and long-running battery benchmark not yet conducted.
 
 - 1.1: nominal background polling every 30 seconds instead of 10 (six to two scheduled polls/minute), 10 seconds fair, 5 seconds serious/critical/menu open. Thermal changes and wake refresh immediately. Read-only SMC connection reused and closed on sleep/failure/exit; status updates only on change; menu details refreshed only when visible.
 - Community P-core group labels on verified M3 Max only, raw keys retained.
 - Installed-binary 1.1 verified real 64.87°C maximum, nominal thermal state, all three keys readable.
+
+- 1.2: compact native menu thermometer animates from zero on opening and on fresh changed readings, honors reduced motion, stops when closed. Top three readable CPU contributors are sampled for 2 seconds once per menu opening, on a utility queue; no background process scans or GPU/physical heat attribution. Explicit matched process counts and timestamps.
+- v1.1 initial measured 0.21 CPU seconds over one minute; subsequent two minutes 1.06 CPU seconds (~0.88% of one core, mixed user/menu activity not controlled). Neither establishes a measured idle reduction; scheduled nominal polling frequency reduced from six to two per minute.
+- v1.2 runtime smoke snapshot verified all three sensors and actual per-process deltas (1,022 of 1,403 visible processes matched, 2.01 seconds; standalone CPU accounting rounded to 0.01 seconds). This does not measure GPU or a particular app’s temperature.

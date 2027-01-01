@@ -2,6 +2,8 @@
 #import "../Sources/SMCTemperature.h"
 #import <math.h>
 #import "../Sources/RefreshPolicy.h"
+#import "../Sources/CPUActivity.h"
+#import "../Sources/ThermometerView.h"
 #define CHECK(c) do { if (!(c)) { fprintf(stderr,"Failed: %s at %d\n",#c,__LINE__); return 1; } count++; } while(0)
 int main(void) {
  @autoreleasepool {
@@ -26,6 +28,15 @@ int main(void) {
   CHECK(RefreshInterval(NSProcessInfoThermalStateCritical,NO)==5);
   CHECK(RefreshInterval(NSProcessInfoThermalStateNominal,YES)==5);
   CHECK(RefreshInterval((NSProcessInfoThermalState)99,NO)==10);
+  CHECK(fabs(CPUPercent(1,1,10,1000000010,2).doubleValue-50.0)<0.001);
+  CHECK(CPUPercent(1,2,10,100,2)==nil);
+  CHECK(CPUPercent(1,1,100,90,2)==nil);
+  CHECK(CPUPercent(1,1,1,2,0)==nil);
+  CHECK(CPUPercent(1,1,1,2000000001,1).doubleValue==200.0);
+  CHECK(ThermometerLevel(nil)==0);
+  CHECK(ThermometerLevel(@0)==0);
+  CHECK(fabs(ThermometerLevel(@65)-0.65)<0.001);
+  CHECK(ThermometerLevel(@125)==1);
   printf("%d checks passed\n",count);
  }
 }

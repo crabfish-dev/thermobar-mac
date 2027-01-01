@@ -8,3 +8,8 @@ No drivers, root, hardware writes, network, tracking, power control, login item,
 
 ## Build/test
 `./scripts/build.sh` produces an ad-hoc signed arm64 app bundle; `./scripts/test.sh` runs decoder/aggregation checks and prints a real sensor snapshot. Requires Xcode command line tools. No external dependencies.
+
+## CPU activity and thermometer (1.2)
+Click the menu-bar item for a compact thermometer filling to the latest measured Celsius on a 0–100°C graphical scale (numbers are not clipped). The state color reflects macOS thermal pressure, not an inferred temperature threshold. Animation lasts 0.52 seconds and respects Reduce Motion; it stops when the menu closes.
+
+The open menu also samples the top three readable processes by recent CPU activity over approximately two seconds, excluding ThermoBar itself. The sample is on a utility queue and runs once per menu opening; there is no background process enumeration, logging or history. A percentage of 100% represents one fully occupied CPU core. CPU activity is only a possible contributor to heat, not direct temperature attribution, and neither GPU activity nor inaccessible/new/exited processes are measured. The menu shows process coverage and sample time. The diagnostic command `ThermoBar --cpu-snapshot` prints the same read-only sample.

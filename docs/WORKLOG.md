@@ -4,3 +4,6 @@ Created ThermoBar as an independent repo in Documents/elvi/thermobar. Confirmed 
 
 ## 2027-01-01 07:50 IST
 Adaptive low-wakeup polling, sleep/wake lifecycle, cached read-only sensor connection, reusable menu rows, conditional status updates, and community M3 Max P-core group labels. Built and installed v1.1; 19 checks passed. Initial installed measurement 64.87°C/Nominal. Existing v1.0 consumed 0.16 CPU seconds over 60 seconds (0.267% of one core); first minute after updated launch consumed 0.21 CPU seconds, so actual CPU improvement remains unproven pending steady measurement. No other app affected.
+
+## 2027-01-01 07:55 IST
+Added event-only two-snapshot per-process activity sampling using libproc and PID start-time validation; calibrated Apple Silicon absolute timestamps against thread CPU seconds (timebase 125/3), tested percentage/delta guards, and verified the live sample with real process names and coverage. Added compact AppKit thermometer with bounded layer animation and reduced-motion support. No background enumeration or continuous animation, no root, no GPU or per-app thermal attribution. 28 tests passed. v1.1 measured CPU time was not reliably lower during mixed interactive activity; lower nominal wake frequency is confirmed by policy tests, not a measured battery claim.
