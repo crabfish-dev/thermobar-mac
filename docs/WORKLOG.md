@@ -10,3 +10,6 @@ Added event-only two-snapshot per-process activity sampling using libproc and PI
 
 ## 2027-01-01 — 1.3
 Replaced the crowded menu with a compact three-tab native popover. Enlarged the temperature display, retained the bounded thermometer animation, separated raw sensor keys and CPU activity, gated CPU samples on Activity only, and preserved adaptive sensor polling. Added offscreen AppKit state, data and layout checks; all 64 checks passed.
+
+## 2027-01-01 — 1.4
+Added isolated, labeled thermal-state animation previews from the Overview header. Four sample readings are illustrative, not thresholds; no warming, stress workload, or system override. Live sensor/OS values continue refreshing during previews, and resume on exit, tab change or close. Serious and Critical use distinct orange and red state colors. 92 checks passed.

@@ -5,6 +5,7 @@ static inline CGFloat ThermometerLevel(NSNumber * _Nullable celsius) {
 }
 @interface ThermometerView : NSView
 - (void)showTemperature:(NSNumber * _Nullable)celsius thermalState:(NSString *)state animate:(BOOL)animate;
+- (void)setIllustrative:(BOOL)illustrative;
 - (void)stopAnimating;
 @end
 NS_ASSUME_NONNULL_END

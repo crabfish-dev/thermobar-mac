@@ -36,7 +36,7 @@
 }
 - (void)showTemperature:(NSNumber *)celsius thermalState:(NSString *)state animate:(BOOL)animate {
     // Color shows the reported OS state, not invented temperature alert thresholds.
-    NSColor *color=([state isEqualToString:@"Serious"] || [state isEqualToString:@"Critical"]) ? NSColor.systemRedColor : [state isEqualToString:@"Fair"] ? NSColor.systemOrangeColor : NSColor.systemTealColor;
+    NSColor *color=[state isEqualToString:@"Critical"] ? NSColor.systemRedColor : [state isEqualToString:@"Serious"] ? NSColor.systemOrangeColor : [state isEqualToString:@"Fair"] ? NSColor.systemYellowColor : NSColor.systemTealColor;
     if (!celsius) color=NSColor.tertiaryLabelColor;
     CGFloat height=96*ThermometerLevel(celsius);
     CALayer *presentation=self.liquid.presentationLayer;
@@ -57,6 +57,10 @@
     self.reading.stringValue=celsius ? [NSString stringWithFormat:@"%.1f°C",celsius.doubleValue] : @"—";
     self.detail.stringValue=[NSString stringWithFormat:@"Thermal state: %@",state]; self.detail.textColor=color;
     [self setAccessibilityValue:[NSString stringWithFormat:@"%@, %@",self.reading.stringValue,state]];
+}
+- (void)setIllustrative:(BOOL)illustrative {
+    self.caption.stringValue=illustrative ? @"Illustrative internal temperature" : @"Highest internal sensor";
+    [self setAccessibilityLabel:illustrative ? @"Preview, not live, illustrative temperature" : @"Internal sensor temperature"];
 }
 - (void)stopAnimating { [self.liquid removeAllAnimations]; self.lastValue=nil; }
 @end

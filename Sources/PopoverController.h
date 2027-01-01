@@ -9,6 +9,9 @@ static inline BOOL ShouldSampleCPU(BOOL popoverOpen, ThermoTab tab) { return pop
 @property(nonatomic,copy) void (^onRefresh)(void);
 @property(nonatomic,copy) void (^onQuit)(void);
 @property(nonatomic,readonly) ThermoTab selectedTab;
+// 0 = live; 1–4 = illustrative Nominal, Fair, Serious, Critical.
+@property(nonatomic,readonly) NSInteger previewIndex;
+- (void)selectPreview:(NSInteger)index;
 - (void)selectTab:(ThermoTab)tab;
 - (void)showTemperature:(NSNumber *)high state:(NSString *)state readings:(NSDictionary<NSString *,NSNumber *> *)readings sensorLabels:(NSArray<NSString *> *)labels sampled:(NSString *)sampled communityMapped:(BOOL)mapped;
 - (void)showCPU:(NSDictionary *)reading sampled:(NSString *)sampled sampling:(BOOL)sampling;

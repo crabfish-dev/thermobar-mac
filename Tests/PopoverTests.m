@@ -28,6 +28,36 @@ int main(void) {
   CHECK(![[controller valueForKey:@"resample"] isEnabled]);
   [controller selectTab:ThermoTabOverview];
   CHECK(![panels[0] isHidden] && [panels[1] isHidden] && [panels[2] isHidden] && transitions==3);
+  ThermometerView *thermometer=[controller valueForKey:@"thermometer"];
+  NSTextField *reading=[thermometer valueForKey:@"reading"], *caption=[thermometer valueForKey:@"caption"], *detail=[thermometer valueForKey:@"detail"];
+  NSTextField *marker=[controller valueForKey:@"previewLabel"];
+  NSPopUpButton *picker=[controller valueForKey:@"previewPicker"];
+  NSArray *states=@[@"Nominal",@"Fair",@"Serious",@"Critical"]; NSArray *examples=@[@"65.0°C",@"82.0°C",@"95.0°C",@"102.0°C"];
+  for(NSInteger index=1;index<=4;index++) {
+      [controller selectPreview:index];
+      CHECK(controller.previewIndex==index && !marker.hidden);
+      CHECK([reading.stringValue isEqualToString:examples[index-1]]);
+      CHECK(([detail.stringValue isEqualToString:[NSString stringWithFormat:@"Thermal state: %@",states[index-1]]]));
+      CHECK([caption.stringValue containsString:@"Illustrative"]);
+  }
+  CHECK([[picker itemAtIndex:0].title isEqualToString:@"Return to live"]);
+  CHECK([marker.stringValue containsString:@"not live"] && [marker.stringValue containsString:@"not thresholds"]);
+  [controller showTemperature:@60.1 state:@"Nominal" readings:@{@"Tp05":@60.1} sensorLabels:@[] sampled:@"Updated 08:01" communityMapped:NO];
+  CHECK([reading.stringValue isEqualToString:@"102.0°C"] && controller.previewIndex==4);
+  CHECK([[[controller valueForKey:@"sampleTime"] stringValue] isEqualToString:@"Updated 08:01"]);
+  [controller selectPreview:0];
+  CHECK(marker.hidden && [reading.stringValue isEqualToString:@"60.1°C"] && [detail.stringValue hasSuffix:@"Nominal"]);
+  CHECK([[picker itemAtIndex:0].title isEqualToString:@"Preview states…"]);
+  [controller selectPreview:3];
+  [controller selectTab:ThermoTabSensors];
+  CHECK(controller.previewIndex==0 && marker.hidden && [[controller valueForKey:@"previewPicker"] isHidden]);
+  [controller selectPreview:4]; CHECK(controller.previewIndex==0);
+  [controller selectTab:ThermoTabOverview];
+  CHECK([reading.stringValue isEqualToString:@"60.1°C"]);
+  [controller selectPreview:4];
+  [controller stopAnimation];
+  CHECK(controller.previewIndex==0 && marker.hidden && [reading.stringValue isEqualToString:@"60.1°C"]);
+  [controller selectPreview:9]; CHECK(controller.previewIndex==0);
   // Verify all fixed controls fit within their parent content frames.
   for(NSView *panel in panels) for(NSView *child in panel.subviews) CHECK(NSContainsRect(panel.bounds,child.frame));
   printf("%d offscreen popover checks passed\n",count);
